@@ -1,5 +1,5 @@
 import express from 'express'
-import { addToCart, clearMyCart, deleteProducts, deleteUser, getMyCart, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateProducts } from '../controller/authController.js';
+import { addAddress, addToCart, clearMyCart, deleteAddress, deleteProducts, deleteUser, getAllAddress, getLatestAddress, getMyCart, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateProducts } from '../controller/authController.js';
 import middleware from '../middleware/AuthMiddleware.js';
 
 
@@ -29,6 +29,10 @@ router.delete("/remove-cart-item", middleware('user'), removeCartItem);
 router.put("/update-cart-quantity", middleware('user'), updateCartQuantity);
 router.delete("/clear-my-cart", middleware('user'), clearMyCart);
 router.get("/get-user-profile", middleware('user'), getUserProfileData);
+router.post("/add-address", middleware("user"), addAddress);
+router.get("/get-latest-address", middleware("user"), getLatestAddress);
+router.get("/get-all-address", middleware("user"), getAllAddress);
+router.delete("/delete-address", middleware("user"), deleteAddress);
 
 
 

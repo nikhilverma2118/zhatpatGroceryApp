@@ -109,3 +109,68 @@ cartSchema.index(
 );
 export const cartModel = mongoose.model("Cart", cartSchema);
 
+
+//Address Data
+const addressSchema = new mongoose.Schema(
+    {
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "user",
+            required: true
+        },
+
+        label: {
+            type: String,
+            default: "Home"
+        },
+
+        fullName: {
+            type: String,
+            required: true
+        },
+
+        phone: {
+            type: String,
+            required: true
+        },
+
+        house: {
+            type: String,
+            required: true
+        },
+
+        street: {
+            type: String,
+            required: true
+        },
+
+        city: {
+            type: String,
+            required: true
+        },
+
+        state: {
+            type: String,
+            required: true
+        },
+
+        pincode: {
+            type: String,
+            required: true
+        },
+
+        landmark: {
+            type: String,
+            default: ""
+        },
+
+        isDefault: {
+            type: Boolean,
+            default: false
+        }
+    },
+    { timestamps: true }
+);
+
+export const addressModel = mongoose.model("address", addressSchema);
+

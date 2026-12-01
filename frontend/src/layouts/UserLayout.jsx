@@ -1,8 +1,13 @@
 
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import axios from "axios";
+
 
 const UserLayout = ({ children }) => {
+
+    const [address, setAddress] = useState([]);
+    const token = JSON.parse(localStorage.getItem("loginToken"));
 
     const menu = [
         { name: "Dashboard", icon: "🏠", path: "/dashboard" },
@@ -10,8 +15,33 @@ const UserLayout = ({ children }) => {
         { name: "My Orders", icon: "📦", path: "/myorder" },
         { name: "Cart", icon: "🛒", path: "/cart" },
         { name: "Profile", icon: "👤", path: "/profile" },
-       
+
     ];
+
+    // Get Delivery Address
+    useEffect(() => {
+        const getAddress = async () => {
+            try {
+                const result = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/get-latest-address`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                if (result?.data?.success) {
+                    setAddress(result?.data?.data || []);
+                }
+
+
+            } catch (error) {
+                console.log("Address error:", error);
+            }
+        };
+
+        getAddress();
+    }, []);
 
     return (
         <div className="user-layout">
@@ -57,22 +87,19 @@ const UserLayout = ({ children }) => {
                 <header className="user-navbar">
                     {/* left section */}
                     <div className="user-greeting">
-                        <h5>Hello, Nikhil 👋</h5>
+                        <h5>Hello, {address.fullName || '?'}</h5>
                         <small>Good to see you again!</small>
                     </div>
                     {/* right section */}
                     <div className="user-nav-right">
-                        <div className="user-search">
-                            <span>🔍</span>
-                            <input
-                                type="text"
-                                placeholder="Search products..."
-                            />
-                        </div>
 
                         <div className="user-location">
-                            📍 Home - 110001
+                            📍 {address.label} - {address.pincode || "->"}
                         </div>
+
+                        <Link to='/address' className="user-search text-decoration-none btn btn-outline-danger">
+                            Add Address
+                        </Link>
 
                     </div>
                 </header>

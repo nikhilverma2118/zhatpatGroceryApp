@@ -73,10 +73,6 @@ const Dashboard = () => {
                     <div className="banner-content">
                         <h2>Fresh Grocery</h2>
                         <h3>Delivered in Minutes</h3>
-
-                        <button className="btn banner-btn">
-                            Shop Now
-                        </button>
                     </div>
                 </section>
 

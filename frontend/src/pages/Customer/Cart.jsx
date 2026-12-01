@@ -1,7 +1,7 @@
 import ProtectedRouter from '../../components/common/ProtectedRouter'
 import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from '../../context/CartContext';
 
 const Cart = () => {
@@ -9,6 +9,8 @@ const Cart = () => {
   // Fetch Cart Data from Backend Using Context
   const { cartItems, setCartItems, fetchCart } = useCart();
   const token = JSON.parse(localStorage.getItem('loginToken'))
+  const navigate = useNavigate()
+
 
   useEffect(() => {
     fetchCart()
@@ -149,6 +151,15 @@ const Cart = () => {
     return total + (item.productId?.price || 0) * item.quantity;
   }, 0);
 
+
+  const ProceedtoCheckout = () => {
+    navigate("/checkout", {
+      state: {
+        cartItems
+      }
+    });
+  }
+
   return (
     <div className="cart-page container-fluid">
 
@@ -255,7 +266,7 @@ const Cart = () => {
 
             <button
               className="cart-checkout-btn"
-              onClick={() => console.log("Proceed to Checkout")}
+              onClick={() => ProceedtoCheckout()}
             >
               Proceed to Checkout
             </button>

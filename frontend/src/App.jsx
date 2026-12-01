@@ -38,6 +38,7 @@ import Unauthorized from './components/common/Unauthorized.jsx';
 import Footer from './components/header/Footer.jsx'
 import BootomNav from './components/header/BootomNav.jsx'
 import AdminProfile from './pages/Admin/AdminProfile.jsx';
+import ShowUserAddress from './pages/User/ShowUserAddress.jsx';
 
 
 function App() {
@@ -67,6 +68,7 @@ function App() {
             <Route path='/checkout' element={<Checkout />} />
             <Route path='/order-traking' element={<OrderTraking />} />
             <Route path='/address' element={<Address />} />
+            <Route path='/show-user-address' element={<ShowUserAddress />} />
 
             {/* admin */}
             <Route path='/admin-profile' element={<AdminProfile />} />
@@ -85,8 +87,6 @@ function App() {
 
             {/* 404 Route must be last */}
             <Route path='*' element={<Unauthorized />} />
-
-
 
           </Routes>
         </BrowserRouter>

@@ -1,4 +1,4 @@
-import { cartModel, productModel, userModel } from "../model/userModel.js"
+import { addressModel, cartModel, productModel, userModel } from "../model/userModel.js"
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
@@ -164,7 +164,6 @@ export const getUserProfileData = async (req, res) => {
         });
     }
 };
-
 
 // Admin Insert Products 
 export const productsController = async (req, res) => {
@@ -474,6 +473,114 @@ export const clearMyCart = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Cart cleared successfully!"
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Add Address
+export const addAddress = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const { label, fullName, phone, house, street, city, state, pincode, landmark } = req.body;
+
+        // Check Duplicate Address
+        const existingAddress = await addressModel.findOne({ userId, fullName, phone, house, street, city, state, pincode, landmark });
+
+        if (existingAddress) {
+            return res.status(409).json({
+                success: false,
+                message: "This address already exists"
+            });
+        }
+
+        // Check user's existing addresses
+        const addressCount = await addressModel.countDocuments({ userId });
+
+        // Create New Address Document
+        const newAddress = new addressModel({ userId, label, fullName, phone, house, street, city, state, pincode, landmark, isDefault: addressCount === 0 });
+
+        // Save Address in Database
+        const address = await newAddress.save();
+
+        return res.status(201).json({
+            success: true,
+            message: "Address added successfully",
+            data: address
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Get Latest User Address
+export const getLatestAddress = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        const address = await addressModel.findOne({ userId }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Latest address fetched successfully",
+            data: address
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Get All User Addresses
+export const getAllAddress = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const addresses = await addressModel.find({ userId })
+
+        return res.status(200).json({
+            success: true,
+            message: "Addresses fetched successfully",
+            data: addresses
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Delete Address
+export const deleteAddress = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const { _id } = req.body;
+
+        const address = await addressModel.findOneAndDelete({ _id, userId });
+
+        if (!address) {
+            return res.status(404).json({
+                success: false,
+                message: "Address not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Address deleted successfully"
         });
 
     } catch (error) {

@@ -5,6 +5,7 @@
 html,
 body {
     scrollbar-width: none;
+     background: #080f16;
 }
 
 html::-webkit-scrollbar,
@@ -1368,6 +1369,467 @@ body::-webkit-scrollbar {
     color: #ed1c24;
 }
 
+/* Checkout section
+----------------------- */
+/* Main */
+.checkout-page {
+    min-height: 100vh;
+    background: #080f16;
+    color: white;
+    padding-bottom: 35px;
+}
+
+.checkout-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 18px 22px;
+}
+
+.checkout-header h5 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.checkout-back {
+    color: white;
+    font-size: 21px;
+    text-decoration: none;
+}
+
+/* Layout */
+.checkout-content {
+    max-width: 1200px;
+    margin: auto;
+    padding: 10px;
+}
+
+.checkout-content>div {
+    margin-bottom: 15px;
+}
+
+/* Cards */
+.checkout-box {
+    background: #111b24;
+    border: 1px solid #263440;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.checkout-box h5 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+/* Address */
+.checkout-address {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.checkout-address-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+}
+
+.checkout-address-info i {
+    font-size: 19px;
+    color: #c5cbd2;
+}
+
+.checkout-change {
+    color: #ed1c24;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.checkout-address-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.checkout-address-details p {
+    margin-bottom: 5px;
+    font-size: 14px;
+
+}
+
+.checkout-address-details strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.checkout-map-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #dc3545;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.checkout-map-link:hover {
+    text-decoration: underline;
+}
+
+/* Payment */
+.checkout-payment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.checkout-payment-option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 4px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* Radio */
+.checkout-payment-option input {
+    display: none;
+}
+
+.checkout-radio {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #77838e;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.checkout-payment-option input:checked+.checkout-radio {
+    border-color: #ed1c24;
+}
+
+.checkout-payment-option input:checked+.checkout-radio::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: #ed1c24;
+    border-radius: 50%;
+}
+
+/* Summary */
+.checkout-summary {
+    height: fit-content;
+}
+
+.checkout-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    font-size: 15px;
+    border-bottom: 1px solid #263440;
+}
+
+.checkout-grand-total {
+    font-weight: 600;
+    font-size: 17px;
+    border-bottom: none;
+    margin-top: 5px;
+}
+
+/* Place Order */
+.checkout-place-btn {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: #ed1c24;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.checkout-place-btn:hover {
+    background: #c9151c;
+}
+
+.checkout-place-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Address Form
+----------------------- */
+/* Main Form */
+.main-address-page {
+    background: #080f16;
+}
+
+.add-address-page {
+    background: rgba(97, 42, 42, 0.121);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* Heading */
+.add-address-title i {
+    color: #ea1627;
+    font-size: 28px;
+}
+
+.add-address-title h4 {
+    font-size: 20px;
+    color: #fff;
+}
+
+/* Labels */
+.address-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.address-label span {
+    color: #ea1627;
+}
+
+/* Input wrapper */
+.address-input-wrap {
+    min-height: 48px;
+    transition: 0.2s;
+}
+
+.address-input-wrap:focus-within {
+    border-color: #ea1627 !important;
+    box-shadow: 0 0 0 3px rgba(234, 22, 39, 0.12);
+}
+
+/* Input and select text */
+.address-input {
+    width: 100%;
+    min-width: 0;
+    color: #fff !important;
+}
+
+.address-input::placeholder {
+    color: #888 !important;
+    opacity: 1;
+}
+
+/* Dropdown options */
+.address-input option {
+    background: #000;
+    color: #fff;
+}
+
+/* Icons */
+.address-input-wrap>i {
+    color: #ea1627;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+/* Validation */
+.address-error {
+    min-height: 18px;
+    margin: 5px 0 0;
+    color: #ea1627;
+    font-size: 12px;
+}
+
+/* Save Button */
+.address-save-btn {
+    font-size: 14px !important;
+}
+
+/*Show Address Data
+------------------------------------------------------------------------------------ */
+/* Main Page */
+.my-addresses-page {
+    background: #080f16;
+    color: #fff;
+    border: 1px solid #202020;
+}
+
+/* Header */
+.my-address-main-icon {
+    font-size: 35px;
+    color: #ea1627;
+}
+
+.my-address-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.my-address-subtitle {
+    color: #999;
+    font-size: 14px;
+}
+
+/* Add Address Button */
+.add-new-address-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 20px;
+    text-decoration: none;
+    border-radius: 15px;
+    font-size: 14px;
+    color: #999;
+}
+
+
+/* Address List */
+.my-address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Address Card */
+.address-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    background: #050505;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    padding: 22px;
+    transition: 0.2s ease;
+}
+
+.address-card:hover {
+    border-color: #444;
+}
+
+.address-card.address-selected {
+    border-color: #ea1627;
+}
+
+/* Radio */
+.address-select {
+    padding-top: 4px;
+}
+
+.address-select input {
+    width: 22px;
+    height: 22px;
+    accent-color: #ea1627;
+    cursor: pointer;
+}
+
+/* Address Details */
+.address-card-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.address-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.home-badge {
+    background: #ea1627;
+    color: white;
+}
+
+.other-badge {
+    background: #333;
+    color: #fff;
+}
+
+.address-person-name {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.address-card-details p {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #ddd;
+    font-size: 14px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+}
+
+.address-card-details p i {
+    color: #aaa;
+    font-size: 14px;
+    width: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Delete Button */
+.address-card-action {
+    display: flex;
+    align-items: flex-end;
+    align-self: stretch;
+}
+
+.address-delete-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid #ea1627;
+    color: #ea1627;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.address-delete-btn:hover {
+    background: #ea1627;
+    color: #fff;
+}
+
+/* Empty Address */
+.no-address-box {
+    border: 1px dashed #333;
+    border-radius: 16px;
+    padding: 35px 15px;
+    text-align: center;
+    color: #aaa;
+}
+
+.no-address-box>i {
+    font-size: 35px;
+    color: #ea1627;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.no-address-box p {
+    font-size: 14px;
+}
+
+
+
+
 
 
 
@@ -1613,6 +2075,56 @@ body::-webkit-scrollbar {
         height: 75px;
     }
 }
+
+/* Checkout section
+----------------------- */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .checkout-content {
+        max-width: 900px;
+    }
+
+    .checkout-box {
+        padding: 17px;
+    }
+
+    .checkout-box h5 {
+        font-size: 17px;
+    }
+
+    .checkout-summary-row {
+        font-size: 14px;
+    }
+}
+
+/* Address Form
+----------------------- */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .add-address-page {
+        padding: 24px !important;
+    }
+}
+
+/*Show Address Data
+------------------------------------------------------------------------------------ */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .my-addresses-page {
+        padding: 20px;
+    }
+
+    .address-card {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .address-delete-btn {
+        padding: 9px 12px;
+    }
+}
+
+
+
+
+
 
 
 
@@ -2235,5 +2747,175 @@ body::-webkit-scrollbar {
 
     .profile-nav-item i {
         font-size: 19px;
+    }
+}
+
+/* Checkout section
+-------------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+    .checkout-header {
+        padding: 14px 12px;
+        gap: 16px;
+    }
+
+    .checkout-header h5 {
+        font-size: 18px;
+    }
+
+    .checkout-content {
+        padding: 5px 10px;
+    }
+
+    .checkout-box {
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 13px;
+    }
+
+    .checkout-box h5 {
+        font-size: 16px;
+        margin-bottom: 17px;
+    }
+
+    .checkout-address-info {
+        font-size: 13px;
+        gap: 8px;
+    }
+
+    .checkout-address-info i {
+        font-size: 17px;
+    }
+
+    .checkout-change {
+        font-size: 13px;
+    }
+
+    .checkout-payment-option {
+        padding: 11px 0;
+        font-size: 14px;
+    }
+
+    .checkout-radio {
+        width: 21px;
+        height: 21px;
+    }
+
+    .checkout-summary-row {
+        padding: 12px 0;
+        font-size: 14px;
+    }
+
+    .checkout-grand-total {
+        font-size: 16px;
+    }
+
+    .checkout-place-btn {
+        height: 48px;
+        font-size: 15px;
+        margin-top: 13px;
+    }
+}
+
+/* Address Form
+------------------------------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+    .add-address-title i {
+        font-size: 27px;
+    }
+
+    .add-address-title h4 {
+        font-size: 19px;
+    }
+
+    .address-input-wrap {
+        min-height: 45px;
+    }
+
+    .address-label {
+        font-size: 14px;
+    }
+
+    .address-map-btn {
+        padding: 12px !important;
+    }
+
+    .address-save-btn {
+        padding: 12px !important;
+    }
+}
+
+/*Show Address Data
+------------------------------------------------------------------------------------ */
+@media (max-width: 600px) {
+    .my-addresses-page {
+        padding: 15px;
+       
+    }
+
+    .my-address-header {
+        align-items: flex-start !important;
+    }
+
+    .my-address-main-icon {
+        font-size: 30px;
+    }
+
+    .my-address-title {
+        font-size: 15px;
+    }
+
+    .my-address-subtitle {
+        font-size: 12px;
+    }
+
+    .add-new-address-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .address-card {
+        gap: 12px;
+        padding: 15px 12px;
+        flex-wrap: wrap;
+        border-radius: 14px;
+    }
+
+    .address-select input {
+        width: 19px;
+        height: 19px;
+    }
+
+    .address-card-details {
+        flex: 1 1 calc(100% - 35px);
+    }
+
+    .address-badge {
+        font-size: 12px;
+        padding: 4px 11px;
+    }
+
+    .address-person-name {
+        font-size: 14px;
+    }
+
+    .address-card-details p {
+        font-size: 12px;
+        gap: 8px;
+        word-break: break-word;
+    }
+
+    .address-card-details p i {
+        font-size: 12px;
+    }
+
+    .address-card-action {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .address-delete-btn {
+        padding: 8px 13px;
+        font-size: 12px;
     }
 }

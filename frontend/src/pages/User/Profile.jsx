@@ -45,7 +45,7 @@ function Profile() {
     const menuItems = [
         { icon: "bi-calendar2-check", title: "My Orders", path: "/myorder" },
         { icon: "bi-gear", title: "My Cart", path: "/cart" },
-        { icon: "bi-geo-alt-fill", title: "Addresses", path: "/address" },
+        { icon: "bi-geo-alt-fill", title: "Addresses", path: "/show-user-address" },
         { icon: "bi-credit-card", title: "Payment Methods", path: "/checkout" },
         { icon: "bi-question-circle", title: "Help & Support", path: "/help" },
     ];
