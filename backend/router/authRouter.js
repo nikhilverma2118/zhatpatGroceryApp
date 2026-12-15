@@ -1,5 +1,5 @@
 import express from 'express'
-import { addAddress, addToCart, clearMyCart, deleteAddress, deleteProducts, deleteUser, getAllAddress, getLatestAddress, getMyCart, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateProducts } from '../controller/authController.js';
+import { addAddress, addToCart, AdmingetAllOrders, clearMyCart, createOrder, deleteAddress, deleteProducts, deleteUser, getAllAddress, getLatestAddress, getMyCart, getMyOrders, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateOrderStatus, updateProducts, verifyPayment } from '../controller/authController.js';
 import middleware from '../middleware/AuthMiddleware.js';
 
 
@@ -19,6 +19,8 @@ router.post("/addProducts", middleware('admin'), productsController)
 router.delete('/del-products/:_id', middleware('admin'), deleteProducts)
 router.put('/update-products/:_id', middleware('admin'), updateProducts)
 router.get("/get-admin-profile", middleware('admin'), getUserProfileData);
+router.get("/admin/orders", middleware("admin"), AdmingetAllOrders);
+router.patch("/admin/update-orders-status/:id/status", middleware("admin"), updateOrderStatus);
 
 
 // User Route
@@ -33,6 +35,9 @@ router.post("/add-address", middleware("user"), addAddress);
 router.get("/get-latest-address", middleware("user"), getLatestAddress);
 router.get("/get-all-address", middleware("user"), getAllAddress);
 router.delete("/delete-address", middleware("user"), deleteAddress);
+router.post("/create-order", middleware("user"), createOrder);
+router.post("/verify-payment", middleware("user"), verifyPayment);
+router.get("/my-orders", middleware("user"), getMyOrders);
 
 
 
