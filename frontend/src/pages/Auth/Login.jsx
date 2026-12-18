@@ -1,17 +1,18 @@
+
 import React from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
-import axios from 'axios'
+import axios from "axios";
 import PublicRouter from "../../components/common/PublicRouter";
-
 
 const schema = yup.object().shape({
     email: yup
         .string()
         .email("Invalid email")
         .required("Email is required"),
+
     password: yup
         .string()
         .required("Password is required")
@@ -24,53 +25,76 @@ const schema = yup.object().shape({
 
 const Login = () => {
 
-    const navigate = useNavigate()
-
+    const navigate = useNavigate();
 
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting }, reset
+        formState: { errors, isSubmitting },
+        reset
     } = useForm({
         resolver: yupResolver(schema),
     });
 
     const registerData = async (data) => {
-        const res = await axios.post('http://localhost:9000/api/login', data)
-        if (res?.data?.success == true) {
-            localStorage.setItem('loginToken', JSON.stringify(res?.data?.token))
-            localStorage.setItem('role', JSON.stringify(res?.data?.data?.role))
-            reset()
-            if (res?.data?.data?.role == 'admin') {
-                navigate('/admin-dashboard')
+
+        try {
+
+            const res = await axios.post(
+                "http://localhost:9000/api/login",
+                data
+            );
+
+            if (res?.data?.success === true) {
+
+                // OTP verification page par email bhejna
+                navigate("/verify-otp", {
+                    state: {
+                        email: data.email
+                    }
+                });
+
+                reset();
             }
-            else {
-                navigate('/dashboard')
-            }
+
+            console.log(res?.data?.message);
+
+        } catch (error) {
+
+            console.log(
+                error?.response?.data?.message || "Login failed"
+            );
 
         }
-        console.log(res?.data?.message);
-
     };
 
     return (
         <div className="register-page d-flex align-items-center justify-content-center py-3 px-3">
+
             <div className="container">
+
                 <div className="row justify-content-center">
+
                     <div className="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+
                         <div className="register-card p-3 p-md-5 rounded-4 shadow-lg">
+
                             <h2 className="text-center fw-bold mb-1">
-                                LOGIN HEARE
+                                LOGIN HERE
                             </h2>
 
                             <p className="text-center text-light mb-3">
-                                Create your account
+                                Login to your account
                             </p>
 
-                            <form onSubmit={handleSubmit(registerData)} noValidate>
+                            <form
+                                onSubmit={handleSubmit(registerData)}
+                                noValidate
+                            >
 
                                 {/* Email */}
                                 <div className="mb-3">
+
                                     <input
                                         id="email"
                                         type="email"
@@ -79,11 +103,13 @@ const Login = () => {
                                             }`}
                                         {...register("email")}
                                     />
+
                                     {errors.email && (
                                         <div className="invalid-feedback">
                                             {errors.email.message}
                                         </div>
                                     )}
+
                                 </div>
 
                                 {/* Password */}
@@ -92,16 +118,18 @@ const Login = () => {
                                     <input
                                         id="password"
                                         type="password"
-                                        placeholder="Create a strong password"
+                                        placeholder="Enter Your Password"
                                         className={`form-control text-light ${errors.password ? "is-invalid" : ""
                                             }`}
                                         {...register("password")}
                                     />
+
                                     {errors.password && (
                                         <div className="invalid-feedback">
                                             {errors.password.message}
                                         </div>
                                     )}
+
                                 </div>
 
                                 {/* Submit Button */}
@@ -110,23 +138,34 @@ const Login = () => {
                                     className="btn register-btn w-100 py-2 fw-semibold text-light"
                                     disabled={isSubmitting}
                                 >
-                                    {isSubmitting ? "Registering..." : "Login"}
+                                    {isSubmitting ? "Sending OTP..." : "Login"}
                                 </button>
+
                             </form>
 
                             <p className="text-center mt-4 mb-0 text-light">
+
                                 No account?{" "}
-                                <Link to="/register" className="login-link fw-semibold">
+
+                                <Link
+                                    to="/register"
+                                    className="login-link fw-semibold"
+                                >
                                     Register
                                 </Link>
+
                             </p>
+
                         </div>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
     );
 };
 
-export default PublicRouter(Login)
-
+export default PublicRouter(Login);

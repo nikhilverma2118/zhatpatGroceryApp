@@ -1,5 +1,5 @@
 import express from 'express'
-import { addAddress, addToCart, AdmingetAllOrders, clearMyCart, createOrder, deleteAddress, deleteProducts, deleteUser, getAllAddress, getLatestAddress, getMyCart, getMyOrders, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateOrderStatus, updateProducts, verifyPayment } from '../controller/authController.js';
+import { addAddress, addToCart, AdmingetAllOrders, clearMyCart, createOrder, deleteAddress, deleteProducts, deleteUser, getAllAddress, getLatestAddress, getMyCart, getMyOrders, getProductData, getProductDetial, getUser, getUserProfileData, loginController, productsController, registerController, removeCartItem, updateCartQuantity, updateOrderStatus, updateProducts, verifyOTPController, verifyPayment } from '../controller/authController.js';
 import middleware from '../middleware/AuthMiddleware.js';
 
 
@@ -9,6 +9,7 @@ const router = express.Router()
 //=> Public Router.................
 router.post("/register", registerController)
 router.post("/login", loginController)
+router.post("/verify-otp", verifyOTPController);
 
 // =>Protected Router...............
 

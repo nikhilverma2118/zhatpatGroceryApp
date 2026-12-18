@@ -108,7 +108,7 @@ const ManageOrder = () => {
             setUpdating(true);
 
             const res = await axios.patch(
-                `${API}/api/admin/orders/${order._id}/status`,
+                `${API}/api/admin/update-orders-status/${order._id}/status`,
                 { orderStatus: newStatus },
                 { headers }
             );

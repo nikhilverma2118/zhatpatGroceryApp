@@ -1,9 +1,11 @@
-import { addressModel, cartModel, checkoutAttemptModel, orderModel, productModel, userModel } from "../model/userModel.js"
+import { addressModel, cartModel, checkoutAttemptModel, orderModel, otpModel, productModel, userModel } from "../model/userModel.js"
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import crypto from "crypto";
 import razorpay from "../Config/razorpay.js"
 import mongoose from "mongoose";
+import transporter from "../Config/emailConfig.js";
+
 
 
 // ===================================
@@ -103,51 +105,136 @@ export const deleteUser = async (req, res) => {
 // ===================================
 export const loginController = async (req, res) => {
     try {
-        const { email, password } = req.body
-        const data = await userModel.findOne({ email })
-        if (data) {
-            const isMatch = await bcrypt.compare(password, data.password)
-            if (isMatch) {
+        const { email, password } = req.body;
+        const data = await userModel.findOne({ email });
 
-                const payload = { _id: data._id, email: data.email, role: data.role }
-                const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '2h' })
-                res.json({
-                    success: true,
-                    code: 200,
-                    message: 'You Are Login Successfully!',
-                    data: data,
-                    token,
-                    error: false
-                })
-            }
-            else {
-                res.json({
-                    success: false,
-                    code: 400,
-                    message: 'User Not Found & Password Incorrect?',
-                    error: true
-                })
-            }
-        }
-        else {
-            res.json({
+        if (!data) {
+            return res.status(400).json({
                 success: false,
-                code: 400,
-                message: 'User Not Found?',
-                error: true
-            })
+                message: "User Not Found"
+            });
         }
+
+        const isMatch = await bcrypt.compare(password, data.password);
+
+        if (!isMatch) {
+            return res.status(400).json({
+                success: false,
+                message: "Incorrect Password"
+            });
+        }
+
+        // Generate 6 Digit OTP
+        const otp = crypto.randomInt(100000, 1000000).toString();
+
+        // Hash OTP before saving
+        const hashedOTP = crypto.createHash("sha256").update(otp).digest("hex");
+
+        // Delete Previous OTP
+        await otpModel.deleteMany({ email });
+
+        // Save OTP
+        await otpModel.create({
+            email,
+            otp: hashedOTP,
+            expiresAt: new Date(Date.now() + 5 * 60 * 1000)
+        });
+
+        // Send OTP Email
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: "JHATPAT Login OTP",
+            text: `Your JHATPAT login OTP is ${otp}. It is valid for 5 minutes.`
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "OTP sent successfully",
+            email
+        });
 
     } catch (error) {
-        res.json({
+        res.status(500).json({
             success: false,
-            code: 500,
-            message: 'Internal Server Error?',
-            error: true
-        })
+            message: "Internal Server Error"
+        });
     }
+};
 
-}
+// ===================================
+// otp verify controller 
+// ===================================
+
+export const verifyOTPController = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        const hashedOTP = crypto
+            .createHash("sha256")
+            .update(otp)
+            .digest("hex");
+
+        const savedOTP = await otpModel.findOne({
+            email,
+            otp: hashedOTP,
+            expiresAt: { $gt: new Date() }
+        });
+
+        if (!savedOTP) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or Expired OTP"
+            });
+        }
+
+        // Get User
+        const data = await userModel.findOne({ email });
+
+        if (!data) {
+            return res.status(404).json({
+                success: false,
+                message: "User Not Found"
+            });
+        }
+
+        // Delete OTP after successful verification
+        await otpModel.deleteMany({ email });
+
+        // Generate JWT only after OTP verification
+        const payload = {
+            _id: data._id,
+            email: data.email,
+            role: data.role
+        };
+
+        const token = jwt.sign(
+            payload,
+            process.env.JWT_SECRET,
+            { expiresIn: "2h" }
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Login Successfully!",
+            data: {
+                _id: data._id,
+                email: data.email,
+                role: data.role
+            },
+            token
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
 
 // ===================================
 // Get User Profile
@@ -1265,6 +1352,7 @@ export const AdmingetAllOrders = async (req, res) => {
 // ===================================
 // Admin UPDATE ORDER STATUS
 // ===================================
+
 export const updateOrderStatus = async (req, res) => {
     try {
         const { id } = req.params;
@@ -1301,16 +1389,27 @@ export const updateOrderStatus = async (req, res) => {
             });
         }
 
-        // COD payment check
-        if (
-            orderStatus === "DELIVERED" &&
-            order.paymentMethod === "COD" &&
-            order.paymentStatus !== "PAID"
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "COD payment is still pending"
-            });
+        // Payment check before delivery
+        if (orderStatus === "DELIVERED") {
+
+            if (
+                order.paymentMethod === "COD" &&
+                order.paymentStatus !== "PAID"
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "COD payment is still pending"
+                });
+            }
+
+            if (order.paymentMethod === "ONLINE" &&
+                order.paymentStatus !== "PAID"
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Online payment is not completed"
+                });
+            }
         }
 
         // Update status

@@ -45,6 +45,26 @@ const registerUser = new Schema(
 export const userModel = mongoose.model("User", registerUser);
 
 
+// Email Otp Model
+const otpSchema = new mongoose.Schema({
+    email: {
+        type: String,
+        required: true
+    },
+    otp: {
+        type: String,
+        required: true
+    },
+    expiresAt: {
+        type: Date,
+        required: true
+    }
+}, { timestamps: true });
+
+export const otpModel = mongoose.model("OTP", otpSchema);
+
+
+
 //Products Data 
 const productsData = new Schema({
 
@@ -267,12 +287,10 @@ const orderSchema = new mongoose.Schema({
 
     razorpayOrderId: {
         type: String,
-        default: null,
     },
 
     razorpayPaymentId: {
         type: String,
-        default: null,
     },
 
     paidAt: Date,
@@ -282,19 +300,32 @@ const orderSchema = new mongoose.Schema({
     timestamps: true,
 });
 
+// Prevent duplicate orders for same user and checkout request
 orderSchema.index(
     { userId: 1, checkoutRequestId: 1 },
     { unique: true }
 );
 
+// Razorpay Order ID - unique only when string exists
 orderSchema.index(
     { razorpayOrderId: 1 },
-    { unique: true, sparse: true }
+    {
+        unique: true,
+        partialFilterExpression: {
+            razorpayOrderId: { $type: "string" }
+        }
+    }
 );
 
+// Razorpay Payment ID - unique only when string exists
 orderSchema.index(
     { razorpayPaymentId: 1 },
-    { unique: true, sparse: true }
+    {
+        unique: true,
+        partialFilterExpression: {
+            razorpayPaymentId: { $type: "string" }
+        }
+    }
 );
 export const orderModel = mongoose.model("Order", orderSchema);
 

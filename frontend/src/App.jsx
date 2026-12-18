@@ -39,6 +39,7 @@ import Footer from './components/header/Footer.jsx'
 import BootomNav from './components/header/BootomNav.jsx'
 import AdminProfile from './pages/Admin/AdminProfile.jsx';
 import ShowUserAddress from './pages/User/ShowUserAddress.jsx';
+import VerifyOTP from './pages/Auth/VerifyOTP.jsx';
 
 
 function App() {
@@ -57,6 +58,7 @@ function App() {
             <Route path='/StartPage' element={<StartPage />} />
             <Route path='/register' element={<Resister />} />
             <Route path='/login' element={<Login />} />
+            <Route path="/verify-otp" element={<VerifyOTP />} />
 
             {/* user */}
             <Route path='/dashboard' element={<Dashboard />} />
