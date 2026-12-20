@@ -5,6 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import PublicRouter from "../../components/common/PublicRouter";
 
 const schema = yup.object().shape({
@@ -47,23 +48,41 @@ const Login = () => {
 
             if (res?.data?.success === true) {
 
-                // OTP verification page par email bhejna
+                await Swal.fire({
+                    title: "OTP Sent!",
+                    text: res?.data?.message || "OTP sent to your email successfully.",
+                    icon: "success",
+                    confirmButtonText: "Verify OTP",
+                    confirmButtonColor: "#ea1627"
+                });
+
+                reset();
+
                 navigate("/verify-otp", {
                     state: {
                         email: data.email
                     }
                 });
 
-                reset();
-            }
+            } else {
 
-            console.log(res?.data?.message);
+                Swal.fire({
+                    title: "Login Failed",
+                    text: res?.data?.message || "Invalid email or password",
+                    icon: "error",
+                    confirmButtonColor: "#ea1627"
+                });
+
+            }
 
         } catch (error) {
 
-            console.log(
-                error?.response?.data?.message || "Login failed"
-            );
+            Swal.fire({
+                title: "Login Failed",
+                text: error?.response?.data?.message || "Something went wrong. Please try again.",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            });
 
         }
     };
@@ -99,8 +118,7 @@ const Login = () => {
                                         id="email"
                                         type="email"
                                         placeholder="Enter Your Email"
-                                        className={`form-control text-light ${errors.email ? "is-invalid" : ""
-                                            }`}
+                                        className={`form-control text-light ${errors.email ? "is-invalid" : ""}`}
                                         {...register("email")}
                                     />
 
@@ -119,8 +137,7 @@ const Login = () => {
                                         id="password"
                                         type="password"
                                         placeholder="Enter Your Password"
-                                        className={`form-control text-light ${errors.password ? "is-invalid" : ""
-                                            }`}
+                                        className={`form-control text-light ${errors.password ? "is-invalid" : ""}`}
                                         {...register("password")}
                                     />
 

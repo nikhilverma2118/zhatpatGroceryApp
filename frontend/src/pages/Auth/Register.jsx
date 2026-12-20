@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios'
+import Swal from "sweetalert2";
 import PublicRouter from "../../components/common/PublicRouter";
 
 
@@ -38,13 +39,47 @@ const Register = () => {
     });
 
     const registerData = async (data) => {
-        const res = await axios.post('http://localhost:9000/api/register', data)
-        if (res?.data?.success == true) {
-            console.log(res?.data?.message)
-            reset()
-            navigate('/login')
+
+        try {
+
+            const res = await axios.post('http://localhost:9000/api/register', data)
+
+            if (res?.data?.success == true) {
+
+                await Swal.fire({
+                    title: "Registration Successful!",
+                    text: res?.data?.message,
+                    icon: "success",
+                    confirmButtonText: "Login Now",
+                    confirmButtonColor: "#ea1627"
+                });
+
+                reset()
+                navigate('/login')
+
+            } else {
+
+                Swal.fire({
+                    title: "Registration Failed!",
+                    text: res?.data?.message || "Please try again",
+                    icon: "error",
+                    confirmButtonColor: "#ea1627"
+                });
+
+            }
+
+            console.log(res?.data?.message);
+
+        } catch (error) {
+
+            Swal.fire({
+                title: "Registration Failed!",
+                text: error?.response?.data?.message || "Something went wrong",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            });
+
         }
-        console.log(res?.data?.message);
     };
 
     return (

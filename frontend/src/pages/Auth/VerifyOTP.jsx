@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import PublicRouter from "../../components/common/PublicRouter";
 
 const VerifyOTP = () => {
@@ -13,7 +14,6 @@ const VerifyOTP = () => {
 
     const [otp, setOtp] = useState("");
     const [loading, setLoading] = useState(false);
-    const [resending, setResending] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
@@ -60,6 +60,14 @@ const VerifyOTP = () => {
 
                 setOtp("");
 
+                await Swal.fire({
+                    title: "Login Successful!",
+                    text: res?.data?.message || "OTP verified successfully.",
+                    icon: "success",
+                    confirmButtonText: "Continue",
+                    confirmButtonColor: "#ea1627"
+                });
+
                 // Dashboard redirect
                 if (role === "admin") {
                     navigate("/admin-dashboard");
@@ -68,52 +76,34 @@ const VerifyOTP = () => {
                     navigate("/dashboard");
                 }
 
+            } else {
+
+                Swal.fire({
+                    title: "Verification Failed!",
+                    text: res?.data?.message || "Invalid OTP",
+                    icon: "error",
+                    confirmButtonColor: "#ea1627"
+                });
+
             }
 
         } catch (error) {
 
-            setError(
-                error?.response?.data?.message || "OTP verification failed"
-            );
+            const errorMessage =
+                error?.response?.data?.message || "OTP verification failed";
+
+            setError(errorMessage);
+
+            Swal.fire({
+                title: "Invalid OTP!",
+                text: errorMessage,
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            });
 
         } finally {
 
             setLoading(false);
-
-        }
-    };
-
-
-    // Resend OTP
-    const resendOTP = async () => {
-
-        try {
-
-            setError("");
-            setMessage("");
-            setResending(true);
-
-            const res = await axios.post(
-                "http://localhost:9000/api/resend-otp",
-                {
-                    email
-                }
-            );
-
-            if (res?.data?.success === true) {
-                setMessage("New OTP sent successfully");
-                setOtp("");
-            }
-
-        } catch (error) {
-
-            setError(
-                error?.response?.data?.message || "Unable to resend OTP"
-            );
-
-        } finally {
-
-            setResending(false);
 
         }
     };
@@ -209,24 +199,6 @@ const VerifyOTP = () => {
                                 </button>
 
                             </form>
-
-                            {/* Resend OTP */}
-                            <div className="text-center mt-4">
-
-                                <p className="text-light mb-2">
-                                    Didn't receive OTP?
-                                </p>
-
-                                <button
-                                    type="button"
-                                    className="btn login-link fw-semibold text-light"
-                                    onClick={resendOTP}
-                                    disabled={resending}
-                                >
-                                    {resending ? "Sending..." : "Resend OTP"}
-                                </button>
-
-                            </div>
 
                             <p className="text-center mt-3 mb-0">
 

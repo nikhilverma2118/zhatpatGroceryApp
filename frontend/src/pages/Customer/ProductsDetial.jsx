@@ -3,6 +3,7 @@ import ProtectedRouter from '../../components/common/ProtectedRouter'
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import { useCart } from "../../context/CartContext";
+import Swal from 'sweetalert2'
 
 function ProductsDetial() {
 
@@ -31,7 +32,11 @@ function ProductsDetial() {
       setProduct(result?.data?.data);
     }
     catch (error) {
-      console.log("eror");
+      Swal.fire({
+        title: result?.data?.message,
+        icon: "error",
+        draggable: true
+      });
     }
   };
 
@@ -82,7 +87,7 @@ function ProductsDetial() {
   return (
     <div className="pd-page container-fluid g-0">
 
-      
+
       {/* Header */}
       <header className="fv-header w-100 text-light px-3 d-flex justify-content-between bg-dark align-items-center">
         <h5 className="mb-0 d-flex align-items-center gap-2">
