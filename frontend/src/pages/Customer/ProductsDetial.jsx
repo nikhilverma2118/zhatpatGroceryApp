@@ -33,9 +33,11 @@ function ProductsDetial() {
     }
     catch (error) {
       Swal.fire({
-        title: result?.data?.message,
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to fetch product details.",
         icon: "error",
-        draggable: true
+        draggable: true,
+        confirmButtonColor: "#ea1627"
       });
     }
   };
@@ -70,11 +72,22 @@ function ProductsDetial() {
 
       if (result.data.success) {
         fetchCart()
-        alert(result.data.message)
+        Swal.fire({
+          title: "Success!",
+          text: result.data.message,
+          icon: "success",
+          confirmButtonColor: "#ea1627"
+        });
       }
 
     } catch (error) {
-      console.log(error.response.data)
+
+      Swal.fire({
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to add product to cart.",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      });
     }
 
   }
@@ -93,8 +106,9 @@ function ProductsDetial() {
         <h5 className="mb-0 d-flex align-items-center gap-2">
           Products Detials
           <span className="position-relative">
-            <i className="bi bi-cart3"></i>
-
+            <Link to='/cart' className='text-light'>
+              <i className="bi bi-cart3"></i>
+            </Link>
             <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "8px" }}>
               {cartItems.length}
             </span>
@@ -175,9 +189,11 @@ function ProductsDetial() {
               Add to Cart
             </button>
 
-            <button className="btn pd-buy-now btn-outline-danger" onClick={buyNow}>
-              Buy Now
-            </button>
+            <Link to='/cart'>
+              <button className="btn pd-buy-now btn-outline-danger" onClick={buyNow}>
+                Buy Now
+              </button>
+            </Link>
           </div>
 
           {/* Description */}

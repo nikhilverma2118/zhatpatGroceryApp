@@ -1,9 +1,9 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import ProtectedRouter from "../../components/common/ProtectedRouter";
 import { useCart } from "../../context/CartContext";
+import Swal from "sweetalert2";
 
 // API URL: http://localhost:9000 OR http://localhost:9000/api
 const BASE_URL = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, "");
@@ -81,18 +81,39 @@ const Checkout = () => {
     if (loading) return;
 
     if (!address?._id) {
-      alert("Please select delivery address");
+
+      Swal.fire({
+        title: "Address Required!",
+        text: "Please select delivery address",
+        icon: "warning",
+        confirmButtonColor: "#ea1627"
+      });
+
       return;
     }
 
     if (!cartItems.length) {
-      alert("Your cart is empty");
+
+      Swal.fire({
+        title: "Cart Empty!",
+        text: "Your cart is empty",
+        icon: "warning",
+        confirmButtonColor: "#ea1627"
+      });
+
       return;
     }
 
     // Razorpay SDK check
     if (paymentMethod !== "Cash on Delivery" && !window.Razorpay) {
-      alert("Razorpay SDK not loaded");
+
+      Swal.fire({
+        title: "Error!",
+        text: "Razorpay SDK not loaded",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      });
+
       return;
     }
 
@@ -139,6 +160,14 @@ const Checkout = () => {
 
         await fetchCart();
 
+        await Swal.fire({
+          title: "Order Placed!",
+          text: result.data.message || "Your COD order has been placed successfully.",
+          icon: "success",
+          confirmButtonText: "View Orders",
+          confirmButtonColor: "#ea1627"
+        });
+
         navigate("/myorder");
 
         return;
@@ -150,6 +179,14 @@ const Checkout = () => {
         requestId.current = null;
 
         await fetchCart();
+
+        await Swal.fire({
+          title: "Payment Successful!",
+          text: "Your order has been paid successfully.",
+          icon: "success",
+          confirmButtonText: "View Orders",
+          confirmButtonColor: "#ea1627"
+        });
 
         navigate("/myorder");
 
@@ -202,20 +239,39 @@ const Checkout = () => {
 
               await fetchCart();
 
+              await Swal.fire({
+                title: "Payment Successful!",
+                text: verify.data.message || "Your order has been placed successfully.",
+                icon: "success",
+                confirmButtonText: "View Orders",
+                confirmButtonColor: "#ea1627"
+              });
+
               navigate("/myorder");
 
             } else {
-              alert("Payment verification failed");
+
+              Swal.fire({
+                title: "Verification Failed!",
+                text: verify.data.message || "Payment verification failed",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+              });
+
             }
 
           } catch (error) {
 
             console.log("Verification error:", error);
 
-            alert(
-              error.response?.data?.message ||
-              "Payment verification pending. Check My Orders."
-            );
+            Swal.fire({
+              title: "Verification Pending!",
+              text:
+                error.response?.data?.message ||
+                "Payment verification pending. Check My Orders.",
+              icon: "warning",
+              confirmButtonColor: "#ea1627"
+            });
 
           } finally {
             setLoading(false);
@@ -242,7 +298,13 @@ const Checkout = () => {
 
         setLoading(false);
 
-        alert("Payment failed. Please try again.");
+        Swal.fire({
+          title: "Payment Failed!",
+          text: response.error?.description || "Payment failed. Please try again.",
+          icon: "error",
+          confirmButtonColor: "#ea1627"
+        });
+
       });
 
       // Open Razorpay
@@ -254,11 +316,15 @@ const Checkout = () => {
 
       setLoading(false);
 
-      alert(
-        error.response?.data?.message ||
-        error.message ||
-        "Unable to place order"
-      );
+      Swal.fire({
+        title: "Order Failed!",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Unable to place order",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      });
     }
   };
 

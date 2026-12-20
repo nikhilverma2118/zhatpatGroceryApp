@@ -5,6 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import ProtectedRouter from '../../components/common/ProtectedRouter'
+import Swal from "sweetalert2";
 
 
 const schema = yup.object({
@@ -50,13 +51,24 @@ const Address = () => {
             );
 
             if (result?.data?.success) {
-                alert("Address saved successfully");
+                await Swal.fire({
+                    title: "Success!",
+                    text: result?.data?.message || "Address saved successfully",
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                });
+
                 reset()
                 navigate("/dashboard");
             }
 
         } catch (error) {
-            console.log("Add Address Error:", error);
+            await Swal.fire({
+                title: "Error!",
+                text: error?.response?.data?.message || "Something went wrong",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            });
         }
     };
 
@@ -76,7 +88,7 @@ const Address = () => {
 
                         <div>
                             <Link to='/dashboard' className="text-decoration-none btn btn-outline-danger">
-                               Dashboard
+                                Dashboard
                             </Link>
                         </div>
 

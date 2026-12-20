@@ -1,8 +1,10 @@
+
 import ProtectedRouter from '../../components/common/ProtectedRouter'
 import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from '../../context/CartContext';
+import Swal from "sweetalert2";
 
 const Cart = () => {
 
@@ -89,13 +91,24 @@ const Cart = () => {
   // Remove Item
   const removeItem = async (_id) => {
 
-    const confirmDelete = window.confirm("Are you sure you want to Delete this Products In This Cart?")
-    if (!confirmDelete) {
-      return
+    const confirmDelete = await Swal.fire({
+      title: "Are you sure?",
+      text: "Do you want to remove this product from cart?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ea1627",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, Remove",
+      cancelButtonText: "Cancel"
+    });
+
+    if (!confirmDelete.isConfirmed) {
+      return;
     }
 
     try {
-      const result = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/remove-cart-item`,
+      const result = await axios.delete(
+        `${import.meta.env.VITE_API_BASE_URL}/api/remove-cart-item`,
         {
           data: { _id },
           headers: {
@@ -105,29 +118,54 @@ const Cart = () => {
       );
 
       if (result.data.success) {
-        alert(result.data.message)
-        fetchCart()
+
+        await Swal.fire({
+          title: "Removed!",
+          text: result.data.message,
+          icon: "success",
+          confirmButtonColor: "#ea1627"
+        });
+
+        fetchCart();
 
       }
 
     }
     catch (error) {
-      console.log(error.response.data)
+
+      Swal.fire({
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to remove product",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      });
+
     }
 
-
   };
+
 
   // Clear My Cart
   const clearMyCart = async () => {
 
-    const confirmDelete = window.confirm("Are you sure you want to Clear this Cart?")
-    if (!confirmDelete) {
-      return
+    const confirmDelete = await Swal.fire({
+      title: "Are you sure?",
+      text: "Do you want to clear your entire cart?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ea1627",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, Clear Cart",
+      cancelButtonText: "Cancel"
+    });
+
+    if (!confirmDelete.isConfirmed) {
+      return;
     }
 
     try {
-      const result = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/clear-my-cart`,
+      const result = await axios.delete(
+        `${import.meta.env.VITE_API_BASE_URL}/api/clear-my-cart`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -136,15 +174,31 @@ const Cart = () => {
       );
 
       if (result.data.success) {
-        alert(result.data.message)
-        fetchCart()
+
+        await Swal.fire({
+          title: "Cart Cleared!",
+          text: result.data.message,
+          icon: "success",
+          confirmButtonColor: "#ea1627"
+        });
+
+        fetchCart();
+
       }
 
     }
     catch (error) {
-      console.log(error.response.data)
+
+      Swal.fire({
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to clear cart",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      });
+
     }
   }
+
 
   // Total Amount
   const totalAmount = cartItems.reduce((total, item) => {
@@ -160,17 +214,23 @@ const Cart = () => {
     });
   }
 
+
   return (
     <div className="cart-page container-fluid">
 
       {/* Header */}
       <header className="cart-header px-5 d-flex justify-content-between align-items-center">
+
         <h5 className="mb-0 d-flex align-items-center gap-2">
           My Cart
+
           <span className="position-relative">
             <i className="bi bi-cart3"></i>
 
-            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "8px" }}>
+            <span
+              className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style={{ fontSize: "8px" }}
+            >
               {cartItems.length}
             </span>
           </span>
@@ -178,7 +238,10 @@ const Cart = () => {
 
         <div className='d-flex gap-4'>
 
-          <div onClick={() => { clearMyCart() }} className="btn btn-outline-warning btn-sm">
+          <div
+            onClick={() => { clearMyCart() }}
+            className="btn btn-outline-warning btn-sm"
+          >
             Clear My Cart
           </div>
 
@@ -190,10 +253,12 @@ const Cart = () => {
 
       </header>
 
+
       {/* Cart Items */}
       <div className="cart-content">
 
         <div className="cart-items">
+
           {cartItems.map((item) => {
             const product = item.productId;
 
@@ -202,14 +267,18 @@ const Cart = () => {
 
                 {/* Product Image */}
                 <div className="cart-image">
+
                   <img
                     src={`${import.meta.env.VITE_API_BASE_URL}/uploads/${product.image}`}
                     alt={product?.name}
                   />
+
                 </div>
+
 
                 {/* Product Info */}
                 <div className="cart-product-info">
+
                   <button
                     className="cart-remove "
                     onClick={() => removeItem(item._id)}
@@ -224,6 +293,7 @@ const Cart = () => {
                   </p>
 
                   <div className="cart-quantity">
+
                     <button onClick={() => decreaseQuantity(item._id)}>
                       −
                     </button>
@@ -233,8 +303,11 @@ const Cart = () => {
                     <button onClick={() => increaseQuantity(item._id)}>
                       +
                     </button>
+
                   </div>
+
                 </div>
+
 
                 {/* Item Total */}
                 <div className="cart-item-total">
@@ -245,23 +318,37 @@ const Cart = () => {
             );
           })}
 
+
           {cartItems.length === 0 && (
+
             <div className="cart-empty">
+
               <i className="bi bi-cart3"></i>
+
               <h5>Your cart is empty !</h5>
+
               <Link to="/products" className="btn btn-danger mt-3">
                 Shop Now
               </Link>
+
             </div>
+
           )}
+
         </div>
+
 
         {/* Checkout Section */}
         {cartItems.length > 0 && (
+
           <div className="cart-checkout">
+
             <div className="cart-total-row">
+
               <h6>Total Amount</h6>
+
               <h5>₹{totalAmount}</h5>
+
             </div>
 
             <button
@@ -270,10 +357,13 @@ const Cart = () => {
             >
               Proceed to Checkout
             </button>
+
           </div>
+
         )}
 
       </div>
+
     </div>
   );
 }

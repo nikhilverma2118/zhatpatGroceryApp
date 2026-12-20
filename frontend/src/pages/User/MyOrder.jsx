@@ -117,8 +117,9 @@ const MyOrder = () => {
             <div className="my-orders-header">
 
                 <div className="my-orders-title">
-                    <Link to="/" className="back-button">
-                        ←
+
+                    <Link to="/dashboard" className="btn btn-outline-danger btn-sm">
+                        ← Dashboard
                     </Link>
 
                     <div>

@@ -3,13 +3,17 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProtectedRouter from '../../components/common/ProtectedRouter'
 import axios from 'axios'
-
+import Swal from 'sweetalert2'
 
 const ManageUser = () => {
 
     const token = JSON.parse(localStorage.getItem('loginToken'))
     const [search, setSearch] = useState('')
     const [userData, setUserData] = useState([])
+
+    // Pagination
+    const [page, setPage] = useState(1)
+    const usersPerPage = 8
 
     const getUser = async () => {
         const result = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/get-user`, {
@@ -26,8 +30,17 @@ const ManageUser = () => {
 
     const blockUser = async (_id) => {
 
-        const confirmDelete = window.confirm("Are you sure you want to delete this user?")
-        if (!confirmDelete) {
+        const confirmDelete = await Swal.fire({
+            title: "Are you sure?",
+            text: "Are you sure you want to delete this user?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ea1627",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Yes, Delete"
+        })
+
+        if (!confirmDelete.isConfirmed) {
             return
         }
 
@@ -39,13 +52,24 @@ const ManageUser = () => {
             })
 
             if (result.data.success == true) {
-                alert("User Deleted Successfully")
+                Swal.fire({
+                    title: "Success!",
+                    text: "User Deleted Successfully",
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                })
+
                 console.log(result.data.message)
                 getUser()
             }
 
         } catch (error) {
-            console.log(result.data.message)
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message || "Something went wrong",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            })
         }
     }
 
@@ -54,6 +78,11 @@ const ManageUser = () => {
         item.name.toLowerCase().includes(search.toLowerCase())
     )
 
+    // Pagination Logic
+    const totalPages = Math.ceil(filteredUser.length / usersPerPage)
+    const indexOfLastUser = page * usersPerPage
+    const indexOfFirstUser = indexOfLastUser - usersPerPage
+    const currentUsers = filteredUser.slice(indexOfFirstUser, indexOfLastUser)
 
     return (
 
@@ -93,10 +122,14 @@ const ManageUser = () => {
                     className="form-control product-search"
                     placeholder="🔍 Search User..."
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                        setSearch(e.target.value)
+                        setPage(1)
+                    }}
                 />
 
             </div>
+
             {/* User Table */}
             <div className="table-responsive product-table-wrapper">
                 <table className="table align-middle product-table mb-0">
@@ -114,13 +147,13 @@ const ManageUser = () => {
 
                     <tbody className='text-center'>
 
-                        {filteredUser.length > 0 ? (
-                            filteredUser.map((item, index) => (
+                        {currentUsers.length > 0 ? (
+                            currentUsers.map((item, index) => (
 
                                 <tr key={item.id}>
 
                                     <td className="fw-semibold">
-                                        {index + 1}
+                                        {indexOfFirstUser + index + 1}
                                     </td>
 
                                     <td className="fw-semibold">
@@ -168,6 +201,40 @@ const ManageUser = () => {
 
             </div>
 
+            {/* Pagination */}
+            {totalPages > 1 && (
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+
+                    <p className="mb-0">
+                        Showing {indexOfFirstUser + 1} to {Math.min(indexOfLastUser, filteredUser.length)} of {filteredUser.length} users
+                    </p>
+
+                    <div className="d-flex gap-2">
+
+                        <button
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={page === 1}
+                            onClick={() => setPage(page - 1)}
+                        >
+                            Previous
+                        </button>
+
+                        <span className="btn btn-danger btn-sm">
+                            {page} / {totalPages}
+                        </span>
+
+                        <button
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={page === totalPages}
+                            onClick={() => setPage(page + 1)}
+                        >
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            )}
 
         </div>
 
@@ -175,6 +242,4 @@ const ManageUser = () => {
 
 }
 
-
 export default ProtectedRouter(ManageUser, 'admin')
-

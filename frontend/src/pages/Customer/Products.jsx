@@ -3,6 +3,7 @@ import ProtectedRouter from '../../components/common/ProtectedRouter'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
+import Swal from 'sweetalert2'
 
 const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Masala & Dry Fruits", "Snacks & Namkeen", "Beverages", "Household & Cleaning", "Personal Care", "Baby Care"]
 
@@ -57,11 +58,22 @@ function Products() {
 
       if (result.data.success) {
         fetchCart()
-        alert(result.data.message)
+
+        await Swal.fire({
+          title: "Success!",
+          text: result.data.message,
+          icon: "success",
+          confirmButtonColor: "#ea1627"
+        })
       }
 
     } catch (error) {
-      console.log(error.response.data)
+      await Swal.fire({
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to add product to cart.",
+        icon: "error",
+        confirmButtonColor: "#ea1627"
+      })
     }
 
   }

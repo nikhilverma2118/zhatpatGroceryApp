@@ -3,6 +3,7 @@ import ProtectedRouter from "../../components/common/ProtectedRouter";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
 
 const API = import.meta.env.VITE_API_BASE_URL;
 
@@ -114,6 +115,14 @@ const ManageOrder = () => {
             );
 
             if (res.data.success) {
+
+                Swal.fire({
+                    title: "Success!",
+                    text: res.data.message || "Order status updated successfully",
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                });
+
                 // Update table data immediately
                 setOrders(prev =>
                     prev.map(item =>
@@ -131,10 +140,14 @@ const ManageOrder = () => {
             }
 
         } catch (error) {
-            alert(
-                error.response?.data?.message ||
-                "Status update failed"
-            );
+
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message || "Status update failed",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            });
+
         } finally {
             setUpdating(false);
         }
@@ -571,9 +584,20 @@ const ManageOrder = () => {
                                         className="action-red"
                                         disabled={updating}
                                         onClick={() => {
-                                            if (window.confirm("Cancel this order?")) {
-                                                updateStatus(selectedOrder, "CANCELLED");
-                                            }
+                                            Swal.fire({
+                                                title: "Are you sure?",
+                                                text: "You want to cancel this order?",
+                                                icon: "warning",
+                                                showCancelButton: true,
+                                                confirmButtonColor: "#ea1627",
+                                                cancelButtonColor: "#6c757d",
+                                                confirmButtonText: "Yes, Cancel Order",
+                                                cancelButtonText: "No"
+                                            }).then((result) => {
+                                                if (result.isConfirmed) {
+                                                    updateStatus(selectedOrder, "CANCELLED");
+                                                }
+                                            });
                                         }}
                                     >
                                         ✕ Cancel Order

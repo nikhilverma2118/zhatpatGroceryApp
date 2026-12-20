@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -6,6 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import ProtectedRouter from '../../components/common/ProtectedRouter'
 import axios from 'axios'
+import Swal from 'sweetalert2'
 
 
 // Yup Validation Schema
@@ -38,10 +38,15 @@ const productSchema = yup.object({
 const ManageProducts = () => {
 
     const token = JSON.parse(localStorage.getItem('loginToken'))
+
     const [showModal, setShowModal] = useState(false)
     const [search, setSearch] = useState('')
     const [products, setProducts] = useState([])
     const [editId, setEditId] = useState(null)
+
+    // Pagination
+    const [page, setPage] = useState(1)
+    const productsPerPage = 8
 
 
     const getProducts = async () => {
@@ -52,6 +57,7 @@ const ManageProducts = () => {
     useEffect(() => {
         getProducts()
     }, [])
+
 
     // =>Auto fill Update data in the form 
     const updateProduct = (item) => {
@@ -64,6 +70,7 @@ const ManageProducts = () => {
         setShowModal(true)
     }
 
+
     const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({
         resolver: yupResolver(productSchema),
         defaultValues: {
@@ -74,11 +81,19 @@ const ManageProducts = () => {
         }
     })
 
+
     // => Get Data 
     const onSubmit = async (data) => {
         try {
             if (data?.image?.length === 0) {
-                alert("Please Upload The File")
+
+                Swal.fire({
+                    title: "Warning!",
+                    text: "Please Upload The File",
+                    icon: "warning",
+                    confirmButtonColor: "#ea1627"
+                })
+
                 return
             }
 
@@ -99,22 +114,47 @@ const ManageProducts = () => {
             )
 
             if (result.data.success) {
-                alert(result.data.message)
+
+                Swal.fire({
+                    title: "Success!",
+                    text: result.data.message,
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                })
+
                 getProducts()
                 setShowModal(false)
                 reset()
             }
 
         } catch (error) {
-            console.log(result?.data.message)
+
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message || "Product adding failed",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            })
+
         }
     }
+
 
     // => Delete Data
     const deleteProduct = async (_id) => {
 
-        const confirmDelete = window.confirm("Are you sure you want to delete this user?")
-        if (!confirmDelete) {
+        const confirmDelete = await Swal.fire({
+            title: "Are you sure?",
+            text: "You want to delete this product?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ea1627",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel"
+        })
+
+        if (!confirmDelete.isConfirmed) {
             return
         }
 
@@ -126,15 +166,30 @@ const ManageProducts = () => {
             })
 
             if (result.data.success == true) {
-                alert("Product Deleted Successfully")
+
+                Swal.fire({
+                    title: "Deleted!",
+                    text: result.data.message || "Product Deleted Successfully",
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                })
+
                 console.log(result.data.message)
                 getProducts()
             }
 
         } catch (error) {
-            console.log(result.data.message)
+
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message || "Product deletion failed",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            })
+
         }
     }
+
 
     //Update Data 
     const updateProductData = async (data) => {
@@ -160,25 +215,60 @@ const ManageProducts = () => {
             )
 
             if (result.data.success) {
-                alert(result.data.message)
+
+                Swal.fire({
+                    title: "Success!",
+                    text: result.data.message,
+                    icon: "success",
+                    confirmButtonColor: "#ea1627"
+                })
+
                 setShowModal(false)
                 reset()
                 setEditId(null)
                 getProducts()
             }
             else {
-                alert(result.data.message)
+
+                Swal.fire({
+                    title: "Error!",
+                    text: result.data.message,
+                    icon: "error",
+                    confirmButtonColor: "#ea1627"
+                })
+
             }
 
         } catch (error) {
-            console.log(result?.data?.message)
+
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message || "Product update failed",
+                icon: "error",
+                confirmButtonColor: "#ea1627"
+            })
+
         }
     }
+
 
     //=> Search Products
     const filteredProducts = products.filter((item) =>
         item.name.toLowerCase().includes(search.toLowerCase())
     )
+
+
+    // Pagination Logic
+    const totalPages = Math.ceil(filteredProducts.length / productsPerPage)
+
+    const indexOfLastProduct = page * productsPerPage
+    const indexOfFirstProduct = indexOfLastProduct - productsPerPage
+
+    const currentProducts = filteredProducts.slice(
+        indexOfFirstProduct,
+        indexOfLastProduct
+    )
+
 
     return (
 
@@ -210,6 +300,7 @@ const ManageProducts = () => {
 
             </div>
 
+
             {/* Search */}
             <div className="mb-3">
 
@@ -218,13 +309,19 @@ const ManageProducts = () => {
                     className="form-control product-search"
                     placeholder="🔍 Search products..."
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                        setSearch(e.target.value)
+                        setPage(1)
+                    }}
                 />
 
             </div>
+
+
             {/* Products Table */}
             <div className="table-responsive product-table-wrapper">
                 <table className="table align-middle product-table mb-0">
+
                     <thead className='text-center'>
                         <tr>
                             <th>Image</th>
@@ -235,20 +332,18 @@ const ManageProducts = () => {
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
-
                     </thead>
 
                     <tbody className='text-center'>
 
-                        {filteredProducts.length > 0 ? (
-                            filteredProducts.map((item) => (
+                        {currentProducts.length > 0 ? (
+                            currentProducts.map((item) => (
 
                                 <tr key={item.id}>
 
                                     <td>
                                         <div className="product-emoji ">
                                             <img className="img-fluid" src={`${import.meta.env.VITE_API_BASE_URL}/uploads/${item?.image}`} />
-
                                         </div>
                                     </td>
 
@@ -276,6 +371,7 @@ const ManageProducts = () => {
 
                                     <td>
                                         <div className='d-flex justify-content-center gap-3'>
+
                                             <span onClick={() => updateProduct(item)} className="badge btn bg-primary-subtle text-primary ">
                                                 Edit
                                             </span>
@@ -283,6 +379,7 @@ const ManageProducts = () => {
                                             <span onClick={() => deleteProduct(item._id)} className="badge btn bg-danger-subtle text-danger">
                                                 del
                                             </span>
+
                                         </div>
                                     </td>
 
@@ -309,6 +406,45 @@ const ManageProducts = () => {
 
             </div>
 
+
+            {/* Pagination */}
+            {filteredProducts.length > 0 && (
+
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+
+                    <span>
+                        Showing {indexOfFirstProduct + 1} - {Math.min(indexOfLastProduct, filteredProducts.length)} of {filteredProducts.length} products
+                    </span>
+
+                    <div className="d-flex align-items-center gap-2">
+
+                        <button
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={page <= 1}
+                            onClick={() => setPage(page - 1)}
+                        >
+                            Previous
+                        </button>
+
+                        <span className="px-2">
+                            {page} / {totalPages}
+                        </span>
+
+                        <button
+                            className="btn btn-outline-danger btn-sm"
+                            disabled={page >= totalPages}
+                            onClick={() => setPage(page + 1)}
+                        >
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+
+            )}
+
+
             {/* Add Product Modal */}
             {showModal && (
 
@@ -333,6 +469,7 @@ const ManageProducts = () => {
                             ></button>
 
                         </div>
+
 
                         {/* Product Form */}
                         <form onSubmit={handleSubmit(editId ? updateProductData : onSubmit)}>
@@ -430,7 +567,7 @@ const ManageProducts = () => {
                                     <option value="Grocery">
                                         Personal Care
                                     </option>
-                                    
+
                                     <option value="Grocery">
                                         Baby Care
                                     </option>
