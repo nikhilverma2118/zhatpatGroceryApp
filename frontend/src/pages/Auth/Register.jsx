@@ -42,7 +42,7 @@ const Register = () => {
 
         try {
 
-            const res = await axios.post('http://localhost:9000/api/register', data)
+            const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/register`, data)
 
             if (res?.data?.success == true) {
 
